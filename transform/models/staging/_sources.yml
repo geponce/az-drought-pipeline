@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Raw source data for Arizona, loaded by pipeline/ingest.py exactly as published.
+    tables:
+      - name: ghcn_stations
+        description: GHCN station list filtered to Arizona.
+        columns:
+          - name: station_id
+            data_tests: [not_null, unique]
+      - name: ghcn_daily
+        description: Daily PRCP, TMAX and TMIN observations for Arizona stations.
+        loaded_at_field: "strptime(DATE, '%Y%m%d')"
+        freshness:
+          warn_after: {count: 4, period: day}
+          error_after: {count: 7, period: day}
+        columns:
+          - name: ID
+            data_tests: [not_null]
+          - name: ELEMENT
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["PRCP", "TMAX", "TMIN"]
+      - name: census_counties
+        description: >
+          US Census cartographic boundary counties (1:500k, 2024 vintage) filtered to Arizona
+          (STATEFP 04). Geometry in NAD83 (EPSG:4269). Static; reloaded on each ingest run.
+        columns:
+          - name: GEOID
+            data_tests: [not_null, unique]

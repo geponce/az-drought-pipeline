@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: int_station_county
+    description: >
+      County assignment for every Arizona GHCN station. Grain: one row per station.
+      A station inside a county polygon gets that county ('within'). A station outside all
+      polygons but within 2 km of one gets the nearest county ('nearest'); this covers
+      rounded coordinates on the Colorado River boundary. Anything farther is left null
+      so the not_null test fails loudly.
+    columns:
+      - name: station_id
+        description: GHCN station ID. Primary key.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_ghcn_stations')
+                field: station_id
+      - name: county_fips
+        description: 5-digit county FIPS code (state 04 + county).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_county')
+                field: county_fips
+      - name: assignment_method
+        description: "'within' (point in polygon) or 'nearest' (snapped, within 2 km)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["within", "nearest"]
+      - name: snap_distance_km
+        description: Distance to the assigned county boundary for 'nearest' stations, 0 for 'within'.

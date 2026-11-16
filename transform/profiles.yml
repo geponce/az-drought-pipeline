@@ -1,0 +1,13 @@
+az_drought:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('AZ_WAREHOUSE', '../data/warehouse.duckdb') }}"
+      threads: 4
+      extensions:
+        - spatial
+      settings:
+        # DuckDB 2.0 requires an explicit axis order for spherical distance functions.
+        # true = (longitude, latitude), the order GeoJSON, GeoParquet and MapLibre use.
+        geometry_always_xy: true

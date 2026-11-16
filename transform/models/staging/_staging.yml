@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_ghcn_stations
+    description: Arizona GHCN stations.
+    columns:
+      - name: station_id
+        data_tests: [not_null, unique]
+      - name: latitude
+        data_tests: [not_null]
+      - name: longitude
+        data_tests: [not_null]
+
+  - name: stg_ghcn_daily
+    description: QC-passed daily observations, one row per station and date, metric units.
+    data_tests:
+      - unique_station_day
+    columns:
+      - name: station_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_ghcn_stations')
+                field: station_id
+      - name: obs_date
+        data_tests: [not_null]
+
+  - name: stg_census_counties
+    description: "Arizona county boundaries, areas in km2. Grain: one row per county."
+    columns:
+      - name: county_fips
+        data_tests: [not_null, unique]
+      - name: county_name
+        data_tests: [not_null]
+      - name: geom
+        data_tests: [not_null]

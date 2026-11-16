@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: dim_county
+    description: >
+      Arizona counties with boundary geometry (NAD83) and weather-station coverage.
+      Grain: one row per county (15 rows).
+    columns:
+      - name: county_fips
+        description: 5-digit county FIPS code. Primary key.
+        data_tests: [not_null, unique]
+      - name: county_name
+        description: Short county name, e.g. Pima.
+        data_tests: [not_null, unique]
+      - name: county_full_name
+        description: Full legal name, e.g. Pima County.
+      - name: land_area_km2
+        description: Land area in square kilometers (Census ALAND).
+      - name: water_area_km2
+        description: Water area in square kilometers (Census AWATER).
+      - name: centroid_lon
+        description: Longitude of the polygon centroid, for map labels.
+      - name: centroid_lat
+        description: Latitude of the polygon centroid, for map labels.
+      - name: n_stations
+        description: GHCN stations ever located in the county (from the station list).
+      - name: n_stations_with_data
+        description: Stations with at least one QC-passed observation in the loaded years.
+      - name: geom
+        description: County boundary polygon, NAD83 (EPSG:4269).
