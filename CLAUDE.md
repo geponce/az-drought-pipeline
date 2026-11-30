@@ -42,7 +42,7 @@ Prefer simple, standard, well-tested tools over clever ones.
 ## Roadmap (do in order, one PR-sized step at a time)
 1. [x] Ingest GHCN-Daily for AZ, staging models, data tests, freshness (done 2026-11-16)
 2. [x] Station-to-county assignment (spatial join with DuckDB spatial extension) and `dim_county` (done 2026-11-16)
-3. [ ] `fct_county_daily`: county-day precip (mean of stations), tmax, tmin, station count, 30-day precip total
+3. [x] `fct_county_daily`: county-day precip (mean of stations), tmax, tmin, station count, 30-day precip total (done 2026-11-17)
 4. [ ] Indicators: 30-day precip vs normal (percent), extreme heat days (tmax >= 43.3 C / 110 F) in last 30 days, minimum station coverage rule
 5. [ ] US Drought Monitor weekly county stats, joined to the latest valid week
 6. [ ] `pipeline/publish.py`: GeoParquet export plus a static web map (MapLibre) in `docs/` for GitHub Pages

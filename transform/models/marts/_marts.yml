@@ -28,3 +28,49 @@ models:
         description: Stations with at least one QC-passed observation in the loaded years.
       - name: geom
         description: County boundary polygon, NAD83 (EPSG:4269).
+
+  - name: fct_county_daily
+    description: >
+      Daily weather for each Arizona county. Grain: one row per county per date, for every
+      date from the first to the last observation loaded (missing days are kept as nulls).
+      Values are the plain mean of the stations that reported each element that day.
+      Recent days are based on fewer stations because many stations report late; use the
+      station counts to judge coverage. Rebuilt in full on every run.
+    data_tests:
+      - unique_grain:
+          arguments:
+            columns: [county_fips, obs_date]
+    columns:
+      - name: county_fips
+        description: 5-digit county FIPS code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_county')
+                field: county_fips
+      - name: obs_date
+        description: Observation date (local day as reported by the station).
+        data_tests: [not_null]
+      - name: precip_mm
+        description: Mean daily precipitation across reporting stations, mm. Null if no station reported.
+      - name: tmax_c
+        description: Mean daily maximum temperature across reporting stations, degrees C.
+      - name: tmin_c
+        description: Mean daily minimum temperature across reporting stations, degrees C.
+      - name: n_stations_precip
+        description: Stations with a QC-passed precipitation value that day. 0 means no data.
+        data_tests: [not_null]
+      - name: n_stations_tmax
+        description: Stations with a QC-passed maximum temperature that day.
+        data_tests: [not_null]
+      - name: n_stations_tmin
+        description: Stations with a QC-passed minimum temperature that day.
+        data_tests: [not_null]
+      - name: precip_30d_mm
+        description: >
+          Sum of precip_mm over the 30 days ending on obs_date. Days with no data add
+          nothing, so check n_days_precip_30d: below 30 the total is an undercount.
+          Null for the first 29 days of loaded history.
+      - name: n_days_precip_30d
+        description: Days in the 30-day window that had a county precipitation value (0-30).
